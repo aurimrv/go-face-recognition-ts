@@ -1,4 +1,4 @@
-# Dev Container for go-face-recognition (Go + cgo + dlib)
+# Dev Container for go-face-recognition-ts (Go + cgo + dlib)
 # Multi-arch: linux/amd64 (Intel/AMD PCs, Intel Macs) and linux/arm64 (Apple Silicon).
 # Base: Debian 12 "bookworm" (same distro as the repo's golang:1.22.1 image);
 # bookworm still ships libatlas-base-dev, which provides libcblas for go-face.

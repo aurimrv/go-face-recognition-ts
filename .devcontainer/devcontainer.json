@@ -1,5 +1,5 @@
 {
-  "name": "go-face-recognition (Go 1.26 + dlib)",
+  "name": "go-face-recognition-ts (Go 1.26 + dlib)",
   "build": {
     "dockerfile": "Dockerfile",
     "context": "."

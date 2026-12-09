@@ -122,7 +122,7 @@ allowed on your machine.
    - **5–10 minutes** on slow Wi-Fi or older laptops.
    To watch progress, click **"show log"** in the bottom-right notification.
    Later opens take only a few seconds.
-5. When the green/blue box in the bottom-left corner says **Dev Container: go-face-recognition…**,
+5. When the green/blue box in the bottom-left corner says **Dev Container: go-face-recognition-ts…**,
    you are inside. The `postCreateCommand` prints the tool versions and runs `go build ./...`
    once.
 6. Open a terminal: **Terminal → New Terminal**. The prompt looks like
@@ -196,32 +196,3 @@ Notes:
 | `dubious ownership` from git | Already handled by the post-create script. Otherwise run `git config --global --add safe.directory '*'`. |
 | Disk full | `docker system prune` (removes old containers and images). |
 
----
-
-## 5. Fallback: GitHub Codespaces + Cursor Remote-SSH
-
-Use this only if Docker can't run on your laptop. The same `.devcontainer` folder
-works in Codespaces, and the free personal quota is enough for the class.
-
-1. `gh codespace ssh` needs an SSH server in the container. In your own GitHub copy of the repo, add this
-   top-level entry to `.devcontainer/devcontainer.json`, then commit and push:
-   ```json
-   "features": { "ghcr.io/devcontainers/features/sshd:1": {} },
-   ```
-   (Verified: the image builds with this feature and `sshd` is present. It is left out of
-   the default config to keep local builds minimal.)
-2. Install the GitHub CLI (<https://cli.github.com>), then run:
-   ```bash
-   gh auth login
-   gh auth refresh -h github.com -s codespace
-   gh codespace create -R <your-user>/go-face-recognition-ts -b main -m standardLinux32gb
-   gh codespace ssh --config > ~/.ssh/codespaces_config
-   ```
-   (`-m` picks a 4-core / 16 GB machine.)
-3. Add `Include ~/.ssh/codespaces_config` at the top of `~/.ssh/config`.
-4. In Cursor, install **Remote - SSH (Anysphere)**, run **Remote-SSH: Connect to Host…**,
-   and pick the `cs.<name>...` host. Then open `/workspaces/go-face-recognition-ts`.
-5. Run the same checks as in section 3.
-6. Stop the codespace afterwards: `gh codespace stop`. It stops on its own after 30 minutes idle.
-
-The image builds with the sshd feature (verified with the devcontainer CLI), but the Codespaces creation and Remote-SSH steps were not run.
