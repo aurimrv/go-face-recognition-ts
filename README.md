@@ -61,13 +61,13 @@ The system enables effortless recognition of faces within images, empowering use
 1. Clone this repository:
 
 ```bash
-git clone https://github.com/aurimrv/go-face-recognition.git
+git clone https://github.com/aurimrv/go-face-recognition-ts.git
 ```
 
 2. Navigate to the project directory:
 
 ```bash
-cd go-face-recognition
+cd go-face-recognition-ts
 ```
 
 3. Build the Docker image:
@@ -87,7 +87,7 @@ This will execute the project inside the Docker container and demonstrate facial
 ## Project Structure
 
 ```
-go-face-recognition/
+go-face-recognition-ts/
 ├── cmd
 │   └── main.go
 ├── DEVCONTAINER_SETUP.md

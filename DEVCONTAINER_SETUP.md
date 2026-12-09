@@ -1,4 +1,4 @@
-# Dev Container setup: go-face-recognition in Cursor
+# Dev Container setup: go-face-recognition-ts in Cursor
 
 This guide gets every student the same Linux toolchain inside a container, whether
 they use macOS (Apple Silicon or Intel), Windows or Linux. Cursor runs on your
@@ -102,26 +102,18 @@ allowed on your machine.
 
 ## 1. Get the code
 
-1. On GitHub, open <https://github.com/aurimrv/go-face-recognition> and click **Fork**.
-   Untick "Copy the main branch only" if you want all the class branches.
-2. Clone your fork:
+1. Clone the class repository. You work locally on `main` and never push,
+   so you don't need a fork or a GitHub account:
    ```bash
-   git clone https://github.com/<your-user>/go-face-recognition.git
-   cd go-face-recognition
+   git clone https://github.com/aurimrv/go-face-recognition-ts.git
+   cd go-face-recognition-ts
    ```
-3. Make sure the folder contains `.devcontainer/devcontainer.json`.
-   If it does not (for example, on a branch without it), unzip `devcontainer-kit.zip`
-   from the course page into the repo root, so that you have `go-face-recognition/.devcontainer/...`.
-   An untracked `.devcontainer/` folder stays in place when you `git switch` between branches.
-   To keep it out of your commits, run:
-   ```bash
-   echo ".devcontainer/" >> .git/info/exclude
-   ```
+2. Make sure the folder contains `.devcontainer/devcontainer.json`.
 
 ## 2. Open it in the container
 
 1. Start **Docker Desktop**, and wait until it says *Engine running*.
-2. In Cursor, go to **File → Open Folder…** and choose the `go-face-recognition` folder.
+2. In Cursor, go to **File → Open Folder…** and choose the `go-face-recognition-ts` folder.
 3. Cursor shows the popup *"Folder contains a Dev Container configuration file… Reopen in Container"*.
    Click it. If there is no popup, press `F1` (or `Ctrl/Cmd+Shift+P`) and run
    **Dev Containers: Reopen in Container**.
@@ -134,7 +126,7 @@ allowed on your machine.
    you are inside. The `postCreateCommand` prints the tool versions and runs `go build ./...`
    once.
 6. Open a terminal: **Terminal → New Terminal**. The prompt looks like
-   `vscode@<id>:/workspaces/go-face-recognition$`.
+   `vscode@<id>:/workspaces/go-face-recognition-ts$`.
 
 ## 3. Check that everything works (copy-paste)
 
@@ -150,7 +142,7 @@ python3 -c 'import yaml; print("PyYAML OK", yaml.__version__)'
 go run ./cmd
 ```
 
-Expected output (measured on branch `11_final_mutation_score`; the numbers on other branches differ):
+Expected output (reference values from a previous session, after the last step of the hands-on; your numbers will differ):
 
 ```text
 go version go1.26.10 linux/amd64            # linux/arm64 on Apple Silicon
@@ -166,10 +158,9 @@ PyYAML OK 6.0
 Found 8 faces ... Person: Trump ... Wrote images/result.jpg
 ```
 
-On the **original project** (tag `v0-baseline`, the starting point of the from-scratch exercise), first run:
+On `main` (the starting point of the hands-on), before any step:
 
 ```bash
-go mod tidy          # adds the missing go-face requirement to go.mod
 go vet ./...         # OK
 go test ./... -cover # "coverage: 0.0% of statements" for every package (no tests yet)
 golangci-lint run ./... # 10 issues (6 errcheck, 1 ineffassign, 3 staticcheck)
@@ -180,7 +171,7 @@ Notes:
 - `gomutants` writes `mutation-report.json` and `.gomutants-cache.json`, and `go run ./cmd`
   rewrites `images/result.jpg`. These are tracked files: commit them or run
   `git restore mutation-report.json .gomutants-cache.json images/result.jpg`.
-- `Timed out: 38` in gomutants is expected. These are the same numbers as in the committed report on branch 11.
+- `Timed out: 38` in gomutants is expected.
 - **Lint:** the repo ships a v2 `.golangci.yml` (errcheck, govet, ineffassign, staticcheck, unused),
   so everyone runs `golangci-lint run ./...` with the same rules. Don't create or replace it.
 - The container sees your repo folder live. Edits in Cursor show up in the container immediately,
@@ -200,8 +191,8 @@ Notes:
 | "Failed to install Cursor server" / endless "Opening Remote…" | Update Cursor, and make sure the extension is **Anysphere** Dev Containers (not Microsoft's). The image already has `wget`, which Cursor needs. Turn off VPN and try again. Run **Dev Containers: Rebuild Container**. Check the logs in **View → Output → Dev Containers**. |
 | Corporate proxy / university network blocks downloads | Set the proxy in Docker Desktop (Settings → Resources → Proxies). For the build, add `"build": { "args": { "HTTP_PROXY": "http://proxy:port", "HTTPS_PROXY": "http://proxy:port" } }` to `devcontainer.json`, and add `"remoteEnv": { "HTTP_PROXY": "...", "HTTPS_PROXY": "..." }` for the Go/npm downloads inside. In Cursor, enable **Settings → "Disable HTTP/2"** if the connection hangs. Phone hotspot is a quick test. |
 | `go: ... toolchain not available` | The container sets `GOTOOLCHAIN=local` on purpose. Go 1.26.10 builds this module (`go 1.22.1`). Don't change `go.mod`'s `go` line. |
-| `no required module provides package github.com/Kagami/go-face` | You are on the original project (v0-baseline). Run `go mod tidy`. |
-| Windows: very slow file access / tests | Clone the repo inside WSL (`~/go-face-recognition` in Ubuntu), open it from Cursor via WSL, then Reopen in Container. |
+| `no required module provides package github.com/Kagami/go-face` | Run `go mod tidy`. |
+| Windows: very slow file access / tests | Clone the repo inside WSL (`~/go-face-recognition-ts` in Ubuntu), open it from Cursor via WSL, then Reopen in Container. |
 | `dubious ownership` from git | Already handled by the post-create script. Otherwise run `git config --global --add safe.directory '*'`. |
 | Disk full | `docker system prune` (removes old containers and images). |
 
@@ -212,7 +203,7 @@ Notes:
 Use this only if Docker can't run on your laptop. The same `.devcontainer` folder
 works in Codespaces, and the free personal quota is enough for the class.
 
-1. `gh codespace ssh` needs an SSH server in the container. In your fork, add this
+1. `gh codespace ssh` needs an SSH server in the container. In your own GitHub copy of the repo, add this
    top-level entry to `.devcontainer/devcontainer.json`, then commit and push:
    ```json
    "features": { "ghcr.io/devcontainers/features/sshd:1": {} },
@@ -223,13 +214,13 @@ works in Codespaces, and the free personal quota is enough for the class.
    ```bash
    gh auth login
    gh auth refresh -h github.com -s codespace
-   gh codespace create -R <your-user>/go-face-recognition -b <branch> -m standardLinux32gb
+   gh codespace create -R <your-user>/go-face-recognition-ts -b main -m standardLinux32gb
    gh codespace ssh --config > ~/.ssh/codespaces_config
    ```
    (`-m` picks a 4-core / 16 GB machine.)
 3. Add `Include ~/.ssh/codespaces_config` at the top of `~/.ssh/config`.
 4. In Cursor, install **Remote - SSH (Anysphere)**, run **Remote-SSH: Connect to Host…**,
-   and pick the `cs.<name>...` host. Then open `/workspaces/go-face-recognition`.
+   and pick the `cs.<name>...` host. Then open `/workspaces/go-face-recognition-ts`.
 5. Run the same checks as in section 3.
 6. Stop the codespace afterwards: `gh codespace stop`. It stops on its own after 30 minutes idle.
 
